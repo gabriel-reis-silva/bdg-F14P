@@ -1,0 +1,1 @@
+SkillForge é uma plataforma de aprendizado gamificada que ajuda usuários a desenvolverem habilidades de forma estruturada e prática. O usuário escolhe uma habilidade ou tema que deseja aprimorar, e a plataforma cria uma trilha de aprendizado personalizada, dividida em etapas com checkpoints para ac
