@@ -30,13 +30,11 @@ O projeto aproveitará a stack e os padrões já validados em `multi-agents/FIAP
 
 | Componente | Referência em `Aula_07` | Adaptação para a entrega |
 |---|---|---|
-| Stack | `langchain`, `langgraph`, `langchain-openai`, `pydantic`, `scikit-learn`, `Flask`, `python-dotenv`, `langgraph-checkpoint-sqlite` | Manter a mesma base para compatibilidade com a `.venv` existente |
+| Stack | `langchain`, `langgraph`, `langchain-openai`, `pydantic`, `scikit-learn`, `python-dotenv` | Manter a mesma base para compatibilidade com a `.venv` existente (sem dependências opcionais por enquanto) |
 | Orquestração | `workflow.py` (`StateGraph` + `TypedDict`) | Grafo explícito: entrada -> classificador/orquestrador -> subagente via tool calling -> síntese final |
 | Contratos tipados | `lesson.py` (`BaseModel` / `ToolStrategy`) | Schemas Pydantic para entrada do ticket, decisão de roteamento, retorno do subagente e resposta final |
 | Trace / Auditoria | `recorder()` + `ToolTrace(BaseCallbackHandler)` | Módulo dedicado `tracing.py` que grava eventos estruturados em JSONL por execução (`runtime/traces/`) |
 | RAG | `search_rules()` (TF-IDF + cosine similarity) | Fronteira desacoplada (`rag/`) sobre os 44 `.md` + `manifest.json`, com metadados de `publico`, tipo e `vigencia` (plugável para embeddings/híbrido) |
-| Memória | `memory.py` (SQLite) | Opcional e estritamente isolada por `session_id` / `ticket_id` |
-| Interface Web (opcional) | `app.py`, `templates/`, `static/` | Reaproveitável caso a escolha seja por Web UI |
 
 ---
 
@@ -85,16 +83,12 @@ multi-agents-entrega/
 │   │   ├── specialists.py      # Fábrica dos 5 subagentes (artigo_proibido, devolucao_ressarcimento, divergente, defeito, entrega)
 │   │   └── synthesizer.py      # Consolida resposta final ao usuário separando dado interno vs. externo
 │   ├── workflow.py             # StateGraph (LangGraph) conectando preparação, roteamento, subagentes e síntese
-│   ├── service.py              # Fachada única de execução (run_ticket / resume_ticket) consumida por CLI ou UI
-│   └── memory.py               # (Opcional) Histórico isolado por session_id/ticket_id em SQLite
+│   └── service.py              # Fachada única de execução (run_ticket) consumida pela interface escolhida
 │
-├── interfaces/
-│   ├── cli.py                  # (Opção A) Interface de terminal interativa + visualização resumida do trace
-│   └── web/                    # (Opção B) Servidor Flask + templates/static inspirado no Aula_07
+├── interfaces/                 # Camada de teste (CLI ou UI — decisão em aberto)
 │
 ├── runtime/                    # Gerado em tempo de execução (ignorado no Git)
-│   ├── traces/                 # 1 arquivo JSONL por ticket/execução para auditoria
-│   └── state.sqlite            # Checkpointer/memória (se habilitado)
+│   └── traces/                 # 1 arquivo JSONL por ticket/execução para auditoria
 │
 ├── eval/
 │   └── evaluate.py             # Avalia usando documento_referencia e trecho_referencia (isolado do runtime!)
@@ -205,13 +199,6 @@ Inventário confirmado dos arquivos baixados:
   - `documento_referencia` usa códigos legíveis (não o nome do arquivo `.md`), todos mapeáveis 100% para o `manifest.json`.
   - Parte dos `trecho_referencia` difere em formatação Markdown/múltiplos trechos — o avaliador deve normalizar texto/espaços antes de medir *recall*.
 - **Estratégia de recuperação a calibrar:** TF-IDF + cosine (como na `Aula_07`) vs. embeddings vs. busca híbrida com *chunking* por seção Markdown (`#`) e filtro/boost por `vigencia` e `publico`.
-
-### C. Recursos Opcionais (Decidir após MVP funcional)
-
-- **Memória por sessão:** recomendada apenas se quisermos suportar correção de dados em múltiplos turnos (ex.: cliente envia informação faltante na mensagem seguinte), sempre isolada por `session_id`.
-- **Políticas específicas por área:** útil para estruturar checklists de dados obrigatórios de cada área (ex.: número do pedido, foto/evidência, prazo) — desde que sem *respostas finais prontas*.
-- **Human in the Loop (HITL):** útil para casos `impedido` ou `conflito`.
-- **MCP / A2A / Multimodalidade:** incluir apenas se agregarem valor real ao caso do CSV (evitar complexidade sem justificativa para o relatório de trade-offs).
 
 ---
 

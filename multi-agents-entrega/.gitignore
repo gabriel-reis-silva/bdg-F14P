@@ -1,0 +1,18 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Python / ambiente
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Artefatos de execução
+runtime/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.jsonl

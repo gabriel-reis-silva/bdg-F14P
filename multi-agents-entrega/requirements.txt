@@ -1,0 +1,9 @@
+# Base compartilhada com a stack de Aula_07 (Python 3.11/3.12)
+langchain==1.4.2
+langchain-core==1.6.3
+langgraph==1.2.11
+langchain-openai==1.6.2
+openai==3.16.2
+pydantic>=2.7.0
+scikit-learn==1.7.2
+python-dotenv==1.2.3
