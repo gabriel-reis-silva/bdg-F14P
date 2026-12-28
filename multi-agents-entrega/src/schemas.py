@@ -16,6 +16,15 @@ BusinessArea = Literal[
     "entrega",
 ]
 
+RouteArea = Literal[
+    "artigo_proibido",
+    "devolucao_ressarcimento",
+    "divergente",
+    "defeito",
+    "entrega",
+    "revisao_manual",
+]
+
 TicketStatus = Literal[
     "resolvido",
     "pendente_dados",
@@ -86,7 +95,7 @@ class TicketInput(BaseModel):
 class RouteCall(BaseModel):
     """Decisão real de encaminhamento produzida por function calling."""
 
-    area: BusinessArea
+    area: RouteArea
     resumo: str = Field(min_length=1)
     dados_relevantes: list[str] = Field(default_factory=list)
     duvidas_em_aberto: list[str] = Field(default_factory=list)
@@ -109,9 +118,9 @@ class Evidence(BaseModel):
 
 
 class SpecialistResult(BaseModel):
-    """Retorno estruturado interno de um subagente especialista."""
+    """Retorno estruturado interno de um subagente especialista ou da revisão manual."""
 
-    area: BusinessArea
+    area: RouteArea
     status: TicketStatus
     summary: str
     evidences: list[Evidence] = Field(default_factory=list)
@@ -130,7 +139,7 @@ class FinalResponse(BaseModel):
     execution_id: str
     session_id: str
     status: TicketStatus
-    areas_consulted: list[BusinessArea] = Field(default_factory=list)
+    areas_consulted: list[RouteArea] = Field(default_factory=list)
     message: str
     next_steps: list[str] = Field(default_factory=list)
     gaps: list[str] = Field(default_factory=list)

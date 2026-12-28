@@ -1,4 +1,4 @@
-# Base compartilhada com a stack de Aula_07 (Python 3.11/3.12)
+# Dependências do projeto (Python 3.11/3.12)
 langchain==1.4.2
 langchain-core==1.6.3
 langgraph==1.2.11

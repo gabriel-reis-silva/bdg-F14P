@@ -69,7 +69,7 @@ class TraceRecorder:
 
 
 class ToolTraceHandler(BaseCallbackHandler):
-    """Callback LangChain inspirado em Aula_07/workflow.py para auditar tool calls."""
+    """Callback LangChain para auditar chamadas de ferramentas no trace."""
 
     def __init__(self, recorder: TraceRecorder, node: str) -> None:
         self.recorder = recorder

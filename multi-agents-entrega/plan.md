@@ -115,12 +115,13 @@ flowchart TD
     C -- "tool call: rotear_divergente" --> A3["Subagente: divergente"]
     C -- "tool call: rotear_defeito" --> A4["Subagente: defeito"]
     C -- "tool call: rotear_entrega" --> A5["Subagente: entrega"]
-    C -- "dados insuficientes / fora do escopo" --> G["Tratamento de lacuna / esclarecimento"]
+    C -- "fora do escopo (falsificado, fraude_vendedor, outros)" --> RM["revisao_manual (sem RAG — aviso padrão)"]
 
     A1 & A2 & A3 & A4 & A5 --> RAG["rag/retriever.py (44 .md + manifest.json + vigência)"]
     RAG --> A1 & A2 & A3 & A4 & A5
 
     A1 & A2 & A3 & A4 & A5 --> SYN["synthesizer: resposta final ao usuário"]
+    RM --> SYN
     G --> SYN
     SYN --> T["runtime/traces/<execution_id>.jsonl"]
     SYN --> OUT["FinalResponse (status, solução, próximos passos, lacunas, fontes)"]
@@ -181,10 +182,10 @@ Inventário confirmado dos arquivos baixados:
 - **`data/chamados-clientes.csv` (200 linhas, delimitador `;`):**
   - Colunas permitidas em runtime: `id_reclamacao`, `id_cliente`, `tipo_cliente`, `id_produto`, `nome_produto`, `descricao_produto`, `categoria_produto`, `preco`, `vendedor`, `tipo_vendedor`, `avaliacao_produto`, `data_compra`, `data_abertura`, `texto_reclamacao`, `categoria_informada_cliente`, `tags_sistema`, `classe` (quando usada como metadado e **não** para hard-codar roteamento).
   - Colunas **exclusivas de avaliação** (`eval/evaluate.py`): `documento_referencia` e `trecho_referencia`.
-  - **Desalinhamento de classes a decidir:** o CSV tem **7 classes** (`artigo_proibido`: 30, `devolucao_ressarcimento`: 30, `divergente_defeito`: 30, `entrega`: 30, `falsificado`: 30, `fraude_vendedor`: 30, `outros`: 20), enquanto o `task.md` exige **5 subagentes** (`artigo_proibido`, `devolucao_ressarcimento`, `divergente`, `defeito`, `entrega`). Definir e justificar no `REPORT.md` como o classificador trata:
-    - `divergente_defeito` -> escolha dinâmica entre `divergente`, `defeito` ou ambos;
-    - `falsificado` e `fraude_vendedor` -> roteamento para a área mais pertinente (`artigo_proibido` / `devolucao_ressarcimento` + alerta de disputa/autenticidade) **ou** tratamento explícito de lacuna/fora de escopo;
-    - `outros` -> verificação de dados ausentes / `fora_de_escopo` com orientação clara.
+  - **Decisão de mapeamento das 7 classes para os 5 subagentes + fallback:**
+    - `artigo_proibido`, `devolucao_ressarcimento`, `entrega` -> subagente correspondente com RAG;
+    - `divergente_defeito` -> escolha dinâmica pelo classificador entre `divergente`, `defeito` ou ambos;
+    - `falsificado`, `fraude_vendedor` e `outros` (ou casos fora do escopo das 5 áreas) -> rota de fallback **`revisao_manual`** (sem RAG), que retorna um aviso padrão informando a necessidade de análise manual humana, o motivo identificado pelo classificador e os próximos passos.
 - **`data/perguntas-atendimento.csv` (14 linhas, delimitador `;`):** reservado apenas para testes extras.
 - **Consistência verificada (`data/`):**
   - `44` arquivos `.md` correspondem 1:1 às `44` entradas de `manifest.json` (zero vazios/faltando; `280.652` chars / `534` seções Markdown `#`, ideal para *chunking* por seção).

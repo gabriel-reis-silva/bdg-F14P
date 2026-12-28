@@ -22,7 +22,7 @@ FORBIDDEN_EVAL_COLUMNS: frozenset[str] = frozenset(
     {"documento_referencia", "trecho_referencia"}
 )
 
-# As 5 áreas de negócio obrigatórias (task.md).
+# As 5 áreas de negócio obrigatórias com RAG (task.md).
 BUSINESS_AREAS: tuple[str, ...] = (
     "artigo_proibido",
     "devolucao_ressarcimento",
@@ -30,6 +30,9 @@ BUSINESS_AREAS: tuple[str, ...] = (
     "defeito",
     "entrega",
 )
+
+# Rota de fallback sem RAG para casos fora do escopo dos 5 agentes (ex.: falsificado, fraude_vendedor, outros).
+FALLBACK_AREA = "revisao_manual"
 
 
 @dataclass(frozen=True)
