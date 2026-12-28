@@ -1,0 +1,6 @@
+DADOS
+- documentos.zip: 44 documentos em markdown (políticas vigentes, versões revogadas, comunicados datados, boletins, manuais do vendedor, documentos institucionais e blog) e o manifest.json com título, público e vigência de cada documento.
+- chamados-clientes.csv: 200 chamados anotados pela auditoria, com a classe, o documento de referência e o trecho literal com a resposta. Chamados sem anotação não têm resposta nos documentos.
+- perguntas-atendimento.csv: 14 perguntas da equipe de atendimento, usadas só no Extra.
+
+IMPORTANTE: as colunas documento_referencia e trecho_referencia servem só para MEDIR. Elas não podem entrar no índice, no prompt nem em nenhuma etapa da recuperação ou da geração. As demais colunas, inclusive a classe, podem ser usadas (por exemplo, como metadado de filtro).
